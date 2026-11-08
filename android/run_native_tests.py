@@ -46,5 +46,12 @@ command('shell','am','start','-n','bd.affairs.offline/.MainActivity')
 time.sleep(10)
 image=subprocess.run([adb,'-s',serial,'exec-out','screencap','-p'],capture_output=True,check=True).stdout
 (BUILD/'android-offline-preview.png').write_bytes(image)
-(BUILD/'native-results.json').write_text(json.dumps({'screen':screen,'offline':True,'installedReleaseApk':str(apk),'instrumentation':result,'coldInstrumentation':cold,'consoleErrors':errors,'coldRestartPerformed':True},indent=2))
+online=None
+if screen=='phone':
+ command('shell','am','force-stop','bd.affairs.offline')
+ command('shell','svc','wifi','enable');command('shell','svc','data','enable')
+ online=command('shell','am','instrument','-r','-w','-e','verifyOnline','true','bd.affairs.offline.tests/bd.affairs.offline.tests.OfflineTests',timeout=150)
+ (BUILD/'native-online-test-output.txt').write_text(online);print(online,flush=True)
+ assert 'INSTRUMENTATION_CODE: -1' in online and 'Live GitHub check passed on Android.' in online,online
+(BUILD/'native-results.json').write_text(json.dumps({'screen':screen,'offline':True,'installedReleaseApk':str(apk),'instrumentation':result,'coldInstrumentation':cold,'onlineInstrumentation':online,'consoleErrors':errors,'coldRestartPerformed':True},indent=2))
 print('Native offline Android verification completed.',flush=True)

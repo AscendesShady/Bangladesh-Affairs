@@ -33,7 +33,7 @@ jobs:
           python3 android/build_test_apk.py
       - name: Enable acceleration only in this disposable runner
         run: sudo chmod 666 /dev/kvm
-      - name: Test Android with networking disabled
+      - name: Test offline Android behavior and the phone's live update check
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -55,6 +55,7 @@ jobs:
             .android-build/native-results.json
             .android-build/native-test-output.txt
             .android-build/native-cold-test-output.txt
+            .android-build/native-online-test-output.txt
             .android-build/native-test-log.txt
             .android-build/android-offline-preview.png
           retention-days: 7

@@ -36,6 +36,8 @@ const reset=html.match(/<button id="clear"[\s\S]*?<\/button>/)[0];
 html=html.replace(options,'').replace(reset,'');
 html=html.replace('<div id="map-legend"',options.replace(/<\/div>$/,reset+'</div>')+'<div id="map-legend"');
 if(!web){
+const version=read('android/AndroidManifest.xml').match(/android:versionName="([0-9]+(?:\.[0-9]+){1,2})"/)[1];
+html=replace(html,/<div id="sources-content">/,`<section class="callout" aria-label="Android app updates"><p>Installed version ${version}. Study content works offline.</p><a id="check-update" class="text-btn" href="./check-for-update">Check for update</a><p id="update-status" role="status"></p></section><div id="sources-content">`,'Android update controls');
 html=html.replace(/  <link rel="(?:manifest|icon|apple-touch-icon)"[^\n]*\n/g,'').replace(/  <meta name="apple-mobile-web-app-capable"[^\n]*\n/g,'');
 html=replace(html,/<button id="install"[\s\S]*?<\/button>/,'','install button');
 html=replace(html,/<span id="connection"[^>]*>[\s\S]*?<\/span>/,'','connection indicator');

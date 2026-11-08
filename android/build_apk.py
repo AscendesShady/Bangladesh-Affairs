@@ -1,5 +1,6 @@
 """Build one signed APK using javac, D8, aapt2 and apksigner; no Gradle/framework."""
 from pathlib import Path
+from xml.etree import ElementTree
 import hashlib, json, os, secrets, shutil, subprocess, zipfile
 ROOT=Path(__file__).resolve().parents[1]
 BUILD=ROOT/'.android-build'; BUILD.mkdir(exist_ok=True)
@@ -41,7 +42,9 @@ run(paths['java'],'-jar',paths['apksignerJar'],'sign','--ks',key,'--ks-key-alias
 run(paths['java'],'-jar',paths['apksignerJar'],'verify','--verbose','--print-certs',apk)
 run(paths['zipalign'],'-c','4',apk)
 run(paths['aapt2'],'dump','badging',apk)
-result={'apk':str(apk),'bytes':apk.stat().st_size,'sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'minAndroid':'8.0','permissions':[],'websiteRequired':False,'signingKey':str(key)}
+manifest=ElementTree.parse(ROOT/'android/AndroidManifest.xml').getroot()
+android='{http://schemas.android.com/apk/res/android}'
+result={'apk':str(apk),'versionName':manifest.get(android+'versionName'),'versionCode':int(manifest.get(android+'versionCode')),'bytes':apk.stat().st_size,'sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'minAndroid':'8.0','permissions':[p.get(android+'name') for p in manifest.findall('uses-permission')],'websiteRequired':False,'signingKey':str(key)}
 (BUILD/'apk-results.json').write_text(json.dumps(result,indent=2))
 for intermediate in [unsigned,assembled,aligned]:
     assert intermediate.resolve().is_relative_to(BUILD.resolve())

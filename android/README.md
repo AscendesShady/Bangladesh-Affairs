@@ -1,6 +1,6 @@
 # Standalone Android package
 
-`dist/Bangladesh-Affairs.apk` is the only installation file. Android 8.0 or newer is required. It uses the device's Android WebView, includes the map, facts, history, fonts and both supplied images, and needs no website or internet permission. Reference links can open separately in a browser. The website's install dialog, service worker, deployment code, network data loader, unused D3 functions and development tools are excluded from the APK.
+`Bangladesh-Affairs.apk` is the only installation file. Android 8.0 or newer is required. It uses the device's Android WebView, includes the map, facts, history, fonts and both supplied images, and does not need the website or a connection to study. The native update check is the only app feature that contacts the internet. Reference links can open separately in a browser. The website's install dialog, service worker, deployment code, network data loader, unused D3 functions and development tools are excluded from the APK.
 
 All seven map datasets and study content are embedded in one minified script. HTML, two stylesheets, the Bengali font, images, and required licence files are the remaining packaged assets. Source files are transformed for Android during packaging; the website source stays intact.
 
@@ -11,6 +11,10 @@ Version 1.1 uses one-finger swipes to scroll the page, including over the map. M
 Version 1.2 expands the places dataset to 42 locations: 32 historic/important places and the existing 10 nature anchors. It adds mosque and park/garden filters, Bengali and spelling-alias searches, and district-shaped border selection/focus without a rectangular outline. `qa/heritage.cjs` checks marker/directory parity, source links, district-coordinate associations, responsive layouts and keyboard focus in both packaged builds.
 
 Tapping overlapping historic-place pins opens a Nearby places list, so close Dhaka landmarks remain selectable without shifting their geographic positions.
+
+Version 1.3 checks GitHub Releases in the background when opened with an internet connection. **Sources & about → Check for update** checks manually. An available update offers to open the official APK download in a browser; the app never installs anything itself. Offline launches and automatic check failures remain silent.
+
+For future releases, increase `versionCode` and `versionName` in `AndroidManifest.xml`, rebuild with the same private signing key, and publish a stable GitHub Release in `AscendesShady/Bangladesh-Affairs`. The tag must be `android-v<versionName>` (for example `android-v1.4`), and the release asset must be named `Bangladesh-Affairs.apk`. Upload to a draft first, verify the asset's SHA-256, then publish. The app ignores drafts, prereleases, and releases without the expected asset. Never publish the test APK, signing key, or password.
 
 For a Windows rebuild, run `bootstrap_tools.py`, install build-only `esbuild@0.28.2` and `d3@7.9.0` under `.android-build/js-tools`, then run `build_apk.py` with Python. The scripts use portable verified tools and do not install system software. Build and test tooling is ignored by Git and excluded from `dist/`.
 

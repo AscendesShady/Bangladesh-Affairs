@@ -1,8 +1,8 @@
 package bd.affairs.offline.tests;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Instrumentation;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -14,13 +14,16 @@ import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import org.json.JSONArray;
+import org.json.JSONObject;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class OfflineTests extends Instrumentation {
-    private WebView web; private Activity activity; private int checks; private boolean verifyColdSaved;
-    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments);verifyColdSaved=arguments!=null&&"true".equals(arguments.getString("verifyColdSaved"));start(); }
+    private WebView web; private Activity activity; private int checks; private boolean verifyColdSaved, verifyOnline;
+    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments);verifyColdSaved=arguments!=null&&"true".equals(arguments.getString("verifyColdSaved"));verifyOnline=arguments!=null&&"true".equals(arguments.getString("verifyOnline"));start(); }
     private WebView find(View view) {
         if(view instanceof WebView)return (WebView)view;
         if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){WebView result=find(group.getChildAt(i));if(result!=null)return result;}}
@@ -37,6 +40,59 @@ public final class OfflineTests extends Instrumentation {
         long end=SystemClock.uptimeMillis()+90000;
         while(SystemClock.uptimeMillis()<end){if("true".equals(js("(function(){var loading=document.querySelector('#map-loading');var recovery=document.querySelector('#app-recovery');return document.body&&!document.body.hasAttribute('data-native-old-document')&&document.querySelectorAll('.district').length===64&&loading&&loading.hidden&&recovery&&recovery.hidden;})()")))return;Thread.sleep(500);}
         throw new AssertionError("Native app stayed on Loading");
+    }
+    private JSONObject release(String tag, boolean draft, boolean prerelease, String url) throws Exception {
+        return new JSONObject().put("tag_name",tag).put("draft",draft).put("prerelease",prerelease)
+                .put("assets",new JSONArray().put(new JSONObject().put("name","Bangladesh-Affairs.apk")
+                        .put("state","uploaded").put("size",1234).put("browser_download_url",url)));
+    }
+    private void updateChecks() throws Exception {
+        dom("document.querySelector('#update-status').textContent===''","Offline launch leaves the update check silent");
+        js("document.querySelector('#about').click();document.querySelector('#check-update').click();");
+        long deadline=SystemClock.uptimeMillis()+5000;
+        String offline="document.querySelector('#update-status').textContent.indexOf('Offline.')===0";
+        while(!"true".equals(js(offline))&&SystemClock.uptimeMillis()<deadline)Thread.sleep(100);
+        dom(offline+"&&location.pathname==='/app/index.html'&&document.querySelector('#sources-dialog').open","Manual offline check keeps the atlas open and explains how to retry");
+        Class<?> updates=Class.forName("bd.affairs.offline.ReleaseUpdate",true,activity.getClassLoader());
+        Method parse=updates.getDeclaredMethod("latestFrom",String.class);parse.setAccessible(true);
+        Method rank=updates.getDeclaredMethod("versionRank",String.class);rank.setAccessible(true);
+        String base="https://github.com/AscendesShady/Bangladesh-Affairs/releases/download/";
+        JSONArray releases=new JSONArray()
+                .put(release("android-v1.11",false,false,base+"android-v1.11/Bangladesh-Affairs.apk"))
+                .put(release("android-v1.9",false,false,base+"android-v1.9/Bangladesh-Affairs.apk"))
+                .put(release("android-v2.0",false,true,base+"android-v2.0/Bangladesh-Affairs.apk"))
+                .put(release("android-v3.0",true,false,base+"android-v3.0/Bangladesh-Affairs.apk"))
+                .put(release("android-v4.0",false,false,"https://example.org/Bangladesh-Affairs.apk"))
+                .put(release("android-v5.0",false,false,base+"android-v5.0/Bangladesh-Affairs.apk").put("assets",new JSONArray()))
+                .put(release("web-v9.0",false,false,base+"web-v9.0/Bangladesh-Affairs.apk"));
+        Object newer=parse.invoke(null,releases.toString());
+        Field version=updates.getDeclaredField("version");version.setAccessible(true);
+        check("1.11".equals(version.get(newer)),"Update check selects the highest stable Android version with the official APK URL");
+        check(rank.invoke(null,"1.3").equals(rank.invoke(null,"1.3.0"))&&parse.invoke(null,"[]")==null,"Equal versions and a repository with no releases are handled");
+        String installed=activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;
+        Object current=parse.invoke(null,new JSONArray().put(release("android-v"+installed,false,false,base+"android-v"+installed+"/Bangladesh-Affairs.apk")).toString());
+        Method finish=activity.getClass().getDeclaredMethod("finishUpdateCheck",updates,boolean.class);finish.setAccessible(true);
+        Field manual=activity.getClass().getDeclaredField("manualUpdateRequested");manual.setAccessible(true);
+        Field dialog=activity.getClass().getDeclaredField("updateDialog");dialog.setAccessible(true);
+        runOnMainSync(() -> {try{manual.setBoolean(activity,true);finish.invoke(activity,current,false);}catch(Exception e){throw new AssertionError(e);}});
+        dom("document.querySelector('#update-status').textContent.indexOf('up to date')>=0","Manual check can report the installed version is current");
+        AtomicReference<String> action=new AtomicReference<>();
+        runOnMainSync(() -> {try{finish.invoke(activity,newer,false);AlertDialog offer=(AlertDialog)dialog.get(activity);if(offer!=null&&offer.isShowing()){action.set(offer.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());offer.dismiss();}}catch(Exception e){throw new AssertionError(e);}});
+        check("Open GitHub download".equals(action.get()),"Newer release offers a user-controlled download");
+        runOnMainSync(() -> {try{finish.invoke(activity,newer,false);}catch(Exception e){throw new AssertionError(e);}});
+        check(!((AlertDialog)dialog.get(activity)).isShowing(),"Returning to the app does not repeat an already offered update");
+        js("document.querySelector('#sources-dialog').close();");
+    }
+    private void liveUpdateCheck() throws Exception {
+        Method online=activity.getClass().getDeclaredMethod("isOnline");online.setAccessible(true);
+        long deadline=SystemClock.uptimeMillis()+45000;
+        while(!Boolean.TRUE.equals(online.invoke(activity))&&SystemClock.uptimeMillis()<deadline)Thread.sleep(500);
+        check(Boolean.TRUE.equals(online.invoke(activity)),"Android reports a validated internet connection");
+        js("document.querySelector('#about').click();document.querySelector('#check-update').click();");
+        String received="/^(No Android release|You're up to date|Version [0-9.]+ is available)/.test(document.querySelector('#update-status').textContent)";
+        deadline=SystemClock.uptimeMillis()+25000;
+        while(!"true".equals(js(received))&&SystemClock.uptimeMillis()<deadline)Thread.sleep(250);
+        check("true".equals(js(received)),"Live GitHub check: "+js("document.querySelector('#update-status').textContent"));
     }
     private void event(final long down,final int action,final float[][] points) {
         final MotionEvent.PointerProperties[] properties=new MotionEvent.PointerProperties[points.length];final MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[points.length];
@@ -86,8 +142,9 @@ public final class OfflineTests extends Instrumentation {
             Intent launch=getTargetContext().getPackageManager().getLaunchIntentForPackage("bd.affairs.offline");launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);activity=startActivitySync(launch);
             runOnMainSync(new Runnable(){@Override public void run(){web=find(activity.findViewById(android.R.id.content));}});
             check(web!=null,"Native WebView created");waitForMap();
+            if(verifyOnline){liveUpdateCheck();result.putString("stream","Live GitHub check passed on Android.\n");finish(Activity.RESULT_OK,result);return;}
             if(verifyColdSaved)dom("JSON.parse(localStorage.getItem('ba-saved')||'[]').indexOf('fact-1')>=0","Saved cards survive a cold process restart");
-            check(getTargetContext().checkCallingOrSelfPermission("android.permission.INTERNET")==PackageManager.PERMISSION_DENIED,"APK has no internet permission");
+            updateChecks();
             dom("document.querySelectorAll('.district').length===64","64 districts render from APK");
             dom("document.querySelector('#app-recovery').hidden","No startup error");
             dom("!document.querySelector('#install')&&!document.querySelector('link[rel=manifest]')","Website installer removed");
@@ -126,7 +183,7 @@ public final class OfflineTests extends Instrumentation {
             runOnMainSync(new Runnable(){@Override public void run(){activity.onBackPressed();}});Thread.sleep(300);dom("!document.querySelector('#sources-dialog').open","Android Back closes dialog");
             js("document.body.setAttribute('data-native-old-document','1');location.reload();");waitForMap();dom("JSON.parse(localStorage.getItem('ba-saved')).indexOf('fact-1')>=0","Saved progress survives native reload");
             dom("document.querySelector('#map-loading').hidden&&document.querySelector('#app-recovery').hidden","Offline reload completes");
-            result.putString("stream",checks+" native Android checks passed, without internet permission.\n");result.putInt("checks",checks);finish(Activity.RESULT_OK,result);
+            result.putString("stream",checks+" native Android checks passed with networking disabled.\n");result.putInt("checks",checks);finish(Activity.RESULT_OK,result);
         } catch(Throwable error){result.putString("stream","FAILED after "+checks+" checks: "+error.toString()+"\n");android.util.Log.e("BangladeshAffairsQA","FAILED",error);finish(Activity.RESULT_CANCELED,result);}
     }
 }
