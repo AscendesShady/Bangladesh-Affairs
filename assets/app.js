@@ -147,6 +147,7 @@ function focusDistricts(names){
 function applyTransform(t){d3.select('#map').call(zoom.transform,t);}
 function setLayer(layer){
   if(!layerInfo[layer])return;
+  $('#map-layer-select').value=layer;
   state.placeChoices=null;
   stopPlay();state.layer=layer;state.record=null;state.district=null;
   const [kicker,title,,count]=layerInfo[layer];$('#layer-kicker').textContent=kicker;$('#map-title').textContent=title;$('#map-count').textContent=count;
@@ -184,7 +185,7 @@ function renderMarkers(){
     }
     selectRecord(p.id,state.layer);
   };
-  marker.on('click',(e,p)=>{e.stopPropagation();activate(p);}).on('keydown',(e,p)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(p);}}).on('pointermove',(e,p)=>showTooltip(e,p.count?`${p.name} · ${p.count} associations`:p.name)).on('pointerleave',hideTooltip);
+  marker.on('click',(e,p)=>{e.stopPropagation();if(e.detail>0)e.currentTarget.blur();hideTooltip();activate(p);}).on('keydown',(e,p)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(p);}}).on('pointermove',(e,p)=>showTooltip(e,p.count?`${p.name} · ${p.count} associations`:p.name)).on('pointerleave',hideTooltip);
   syncSymbols();
 }
 function showTooltip(event,label){
@@ -222,7 +223,7 @@ function initMap(){
   // Projection stays fixed during gestures; only the parent SVG transform changes.
   metricsByName=new Map(geo.features.map(f=>[f.properties.name,{center:path.centroid(f),area:path.area(f)}]));
   const world=d3.select('#geography');
-  world.append('g').attr('id','district-paths').selectAll('path').data(geo.features).join('path').attr('class','district').attr('d',path).attr('fill',d=>colors[districtByName.get(d.properties.name).division]).attr('tabindex',0).attr('role','button').attr('aria-label',d=>`${d.properties.name} district, ${districtByName.get(d.properties.name).division} division`).on('click',(e,d)=>{e.stopPropagation();selectDistrict(d.properties.name);}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectDistrict(d.properties.name);}}).on('pointermove',(e,d)=>showTooltip(e,d.properties.name+' · '+districtByName.get(d.properties.name).bn)).on('pointerleave',hideTooltip);
+  world.append('g').attr('id','district-paths').selectAll('path').data(geo.features).join('path').attr('class','district').attr('d',path).attr('fill',d=>colors[districtByName.get(d.properties.name).division]).attr('tabindex',0).attr('role','button').attr('aria-label',d=>`${d.properties.name} district, ${districtByName.get(d.properties.name).division} division`).on('click',(e,d)=>{e.stopPropagation();if(e.detail>0)e.currentTarget.blur();hideTooltip();selectDistrict(d.properties.name);}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectDistrict(d.properties.name);}}).on('pointermove',(e,d)=>showTooltip(e,d.properties.name+' · '+districtByName.get(d.properties.name).bn)).on('pointerleave',hideTooltip);
   world.append('defs').append('clipPath').attr('id','country-clip').append('path').attr('d',path(geo));
   world.append('g').attr('id','river-paths').attr('clip-path','url(#country-clip)').style('display','none').selectAll('path').data(data.rivers.features).join('path').attr('d',path).attr('class','river').append('title').text(d=>`${d.properties.name??'River centreline'} · Natural Earth 1:10m, generalized`);
   world.append('g').attr('id','markers');
@@ -324,6 +325,7 @@ $('#map-search').addEventListener('input',e=>{state.search=e.target.value.trim()
 $('#place-type').addEventListener('change',()=>{if(data){state.placeChoices=null;state.record=null;state.district=null;updateDistrictStyles();renderDirectory();renderMarkers();renderDetail();}});
 $('#division').addEventListener('change',e=>{state.division=e.target.value;state.placeChoices=null;state.district=null;state.record=null;updateDistrictStyles();renderDirectory();renderMarkers();renderDetail();if(state.division)focusDistricts(data.districtInfo.filter(d=>d.division===state.division).map(d=>d.name));else applyTransform(d3.zoomIdentity);});
 $$('[data-layer]').forEach(b=>b.addEventListener('click',()=>{if(data)setLayer(b.dataset.layer);}));
+$('#map-layer-select').addEventListener('change',e=>{if(data)setLayer(e.target.value);});
 $('#clear').addEventListener('click',()=>{if(!data)return;stopPlay();state.search='';state.division='';state.record=null;state.district=null;$('#place-type').value='all';$('#map-search').value='';$('#division').value='';applyTransform(d3.zoomIdentity);setLayer(state.layer);});
 
 function updateConnection(){const online=navigator.onLine;$('#connection').textContent=online?'● Online':'● Offline';if(!online)$('#offline-status').textContent='Offline · using saved app content';}

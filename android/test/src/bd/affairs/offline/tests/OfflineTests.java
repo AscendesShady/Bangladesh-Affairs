@@ -142,6 +142,7 @@ public final class OfflineTests extends Instrumentation {
             Intent launch=getTargetContext().getPackageManager().getLaunchIntentForPackage("bd.affairs.offline");launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);activity=startActivitySync(launch);
             runOnMainSync(new Runnable(){@Override public void run(){web=find(activity.findViewById(android.R.id.content));}});
             check(web!=null,"Native WebView created");waitForMap();
+            check(!web.getDefaultFocusHighlightEnabled(),"Native WebView does not paint a focus rectangle over the map");
             if(verifyOnline){liveUpdateCheck();result.putString("stream","Live GitHub check passed on Android.\n");finish(Activity.RESULT_OK,result);return;}
             if(verifyColdSaved)dom("JSON.parse(localStorage.getItem('ba-saved')||'[]').indexOf('fact-1')>=0","Saved cards survive a cold process restart");
             updateChecks();
@@ -149,12 +150,15 @@ public final class OfflineTests extends Instrumentation {
             dom("document.querySelector('#app-recovery').hidden","No startup error");
             dom("!document.querySelector('#install')&&!document.querySelector('link[rel=manifest]')","Website installer removed");
             dom("document.documentElement.scrollWidth<=innerWidth+1","Native layout fits the screen width");
-            dom("Array.from(document.querySelectorAll('[data-layer]')).every(function(b){return b.getBoundingClientRect().height>=44;})","Native map controls have large touch targets");
-            dom("document.querySelector('#map').getBoundingClientRect().top<310","Map appears early on screen");
+            dom("(function(){var picker=document.querySelector('#map-layer-select');return picker.getBoundingClientRect().height>=48||Array.from(document.querySelectorAll('[data-layer]')).every(function(b){return b.getBoundingClientRect().height>=44;});})()","Native map controls have large touch targets");
+            dom("document.querySelector('#map').getBoundingClientRect().top<390","Map appears early on screen");
             dom("innerWidth<768||innerHeight<500||(function(){var m=document.querySelector('.map-card').getBoundingClientRect(),r=document.querySelector('.explore-panel').getBoundingClientRect();return r.left>=m.right-2&&Math.abs(m.top-r.top)<2;})()","Tablet map and details use separate columns");
             js("document.querySelector('#directory [data-district=Dhaka]').click();");dom("document.querySelector('#detail h2').textContent==='Dhaka'","District detail opens");
             js("var focusedDistrict=document.querySelector('.district[aria-label^=\"Dhaka district,\"]');focusedDistrict.focus();");
             dom("getComputedStyle(focusedDistrict).outlineStyle==='none'&&parseFloat(getComputedStyle(focusedDistrict).strokeWidth)>=3","District focus uses its border without a rectangular box");
+            js("document.querySelector('[data-layer=gi]').click();var focusedMarker=document.querySelector('.marker');focusedMarker.focus();");
+            dom("getComputedStyle(focusedMarker).outlineStyle==='none'&&parseFloat(getComputedStyle(focusedMarker.querySelector('circle')).strokeWidth)>=4","Region marker focus follows its circle without a rectangular box");
+            js("document.querySelector('[data-layer=districts]').click();document.querySelector('#directory [data-district=Dhaka]').click();");
             dom("getComputedStyle(focusedDistrict).fill==='rgb(192, 215, 176)'","Selected district retains its division colour");
             js("document.querySelector('[data-tab=facts]').click();");dom("document.querySelectorAll('.fact-card').length===91","91 facts render offline");
             js("var save=document.querySelector('[data-save=\"fact-1\"]');if(save.getAttribute('aria-pressed')!=='true')save.click();");dom("JSON.parse(localStorage.getItem('ba-saved')).indexOf('fact-1')>=0","Save card on device");

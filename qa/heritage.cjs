@@ -1,3 +1,4 @@
+const {chooseLayer}=require('./ui.cjs');
 const {chromium}=require('./runtime.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
@@ -20,14 +21,14 @@ const root=path.resolve(__dirname,'..'),places=JSON.parse(fs.readFileSync(path.j
    await context.route('**/*',async route=>{const name=new URL(route.request().url()).pathname.slice(1)||'index.html',file=path.resolve(folder,name);assert.ok(file.startsWith(folder+path.sep));const type={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'}[path.extname(file)]||'text/plain';await route.fulfill({body:fs.readFileSync(file),contentType:type});});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('https://appassets.androidplatform.net/index.html',{waitUntil:'networkidle'});await page.waitForSelector('.district');
    for(const [width,height] of [[390,844],[1280,800]]){
-    await page.setViewportSize({width,height});await page.locator('[data-layer=districts]').click();await page.locator('#clear').click();
+    await page.setViewportSize({width,height});await chooseLayer(page,'districts');await page.locator('#clear').click();
     const dhaka=page.locator('.district[aria-label^="Dhaka district,"]');
     const original=await dhaka.evaluate(e=>getComputedStyle(e).fill);await dhaka.focus();await dhaka.press('Enter');
     const visual=await dhaka.evaluate(e=>{const s=getComputedStyle(e);return {outline:s.outlineStyle,stroke:s.stroke,width:parseFloat(s.strokeWidth),fill:s.fill,focus:document.activeElement===e};});
     check(visual.outline==='none'&&visual.width>=3&&visual.focus,`${target} ${width}: keyboard focus follows district border without a box ${JSON.stringify(visual)}`);
     check(visual.fill===original,`${target} ${width}: selection preserves district fill`);
     await page.locator('#map').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,`.android-build/heritage-${target}-${width}-border.png`)});
-    await page.locator('[data-layer=places]').click();await page.locator('#clear').click();
+    await chooseLayer(page,'places');await page.locator('#clear').click();
     check(await page.locator('.directory-item').count()===32,`${target} ${width}: all 32 historic and important places`);
     for(const [type,count] of [['mosques',9],['parks',5],['heritage',15],['infrastructure',3]]){
      await page.locator('#place-type').selectOption(type);
@@ -46,7 +47,7 @@ const root=path.resolve(__dirname,'..'),places=JSON.parse(fs.readFileSync(path.j
     await page.locator('#clear').click();await page.locator('#place-type').selectOption('parks');await page.locator('#map-search').fill('Suhrawardy');await page.locator('.marker').last().tap();check(await page.locator('#detail h2').textContent()==='Nearby places',`${target} ${width}: overlapping markers offer a place choice`);await page.locator('#detail [data-record=place-30]').click();check(await page.locator('#detail h2').textContent()==='Suhrawardy Udyan',`${target} ${width}: udyan map marker opens details`);
     await page.locator('#clear').click();await page.locator('#place-type').selectOption('parks');await page.locator('#map').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,`.android-build/heritage-${target}-${width}-parks.png`)});
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${target} ${width}: filter fits screen`);
-    await page.locator('[data-layer=nature]').click();check(!await page.locator('#place-type-control').isVisible()&&await page.locator('.directory-item').count()===10,`${target} ${width}: nature layer retained`);
+    await chooseLayer(page,'nature');check(!await page.locator('#place-type-control').isVisible()&&await page.locator('.directory-item').count()===10,`${target} ${width}: nature layer retained`);
    }
    await context.close();
   }

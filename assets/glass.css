@@ -400,3 +400,10 @@ footer { background: transparent; border-top: 1px solid #d0ded2; color: #4a665a;
 .place-type-control { display: flex; align-items: center; gap: 10px; padding: 0 16px 8px; font-size: 12px; color: var(--muted); }
 .place-type-control[hidden] { display: none; }
 .place-type-control select { flex: 1; min-width: 0; min-height: 44px; font-size: 14px; }
+
+/* Suppress browser/WebView bounding rectangles on every map control. */
+#map, #map * { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#map [role="button"], #map [role="button"]:focus { outline: none !important; box-shadow: none !important; }
+#map .district:focus { stroke: #083d34; stroke-width: 3.5; }
+#map .marker:focus circle { stroke: #083d34; stroke-width: 4; }
+.phone-layer-picker { display: none; }

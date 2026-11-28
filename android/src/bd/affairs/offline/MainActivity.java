@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
         FrameLayout container = new FrameLayout(this);
         container.setBackgroundColor(Color.rgb(247, 246, 240));
         webView = new WebView(this);
+        webView.setDefaultFocusHighlightEnabled(false); // The map draws shape-based focus itself.
         container.addView(webView, new FrameLayout.LayoutParams(-1, -1));
         setContentView(container);
         // Respect status/navigation bars and display cutouts, including Android's edge-to-edge layout.

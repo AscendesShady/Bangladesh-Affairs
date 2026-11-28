@@ -1,3 +1,4 @@
+const {chooseLayer}=require('./ui.cjs');
 // Real Chrome touch input against the exact Android and public bundles.
 const {chromium}=require('./runtime.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
@@ -33,7 +34,7 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
     await page.evaluate(()=>{let room=document.querySelector('#touch-test-room');if(!room){room=document.createElement('div');room.id='touch-test-room';document.body.append(room);}room.style.height=innerHeight+'px';});
     for(const layer of ['districts','gi','communities','places','nature','history']){
      const label=`${name} ${width}x${height} ${layer}`;
-     await page.locator(`[data-layer=${layer}]`).click();await page.locator('#zoom-reset').click();
+     await chooseLayer(page,layer);await page.locator('#zoom-reset').click();
      let {x,y}=await center();const before=await transform(),scroll=await page.evaluate(()=>scrollY),detail=await page.locator('#detail h2').textContent();
      await send('touchStart',[point(x,y+55,0)]);
      for(let i=1;i<=8;i++){await send('touchMove',[point(x,y+55-110*i/8,0)]);await page.waitForTimeout(18);}
@@ -55,7 +56,7 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
      const cancelled=(await matrix()).k;await pair(x,y,0,0,50);check((await matrix()).k>cancelled,label+': cancellation recovers');
     }
    }
-   await page.setViewportSize({width:390,height:844});await page.locator('[data-layer=districts]').click();await page.locator('#zoom-reset').click();
+   await page.setViewportSize({width:390,height:844});await chooseLayer(page,'districts');await page.locator('#zoom-reset').click();
    await page.locator('.district[aria-label^="Dhaka district,"]').tap();check(await page.locator('#detail h2').textContent()==='Dhaka',name+': single tap still selects district');
    await page.locator('#zoom-in').click();check((await matrix()).k>1,name+': zoom buttons still work');
    await page.locator('#zoom-reset').click();const {x,y}=await center();await page.mouse.move(x,y);await page.mouse.wheel(24,35);check((await matrix()).k===1&&Math.abs((await matrix()).x)>5,name+': trackpad pan retained');
