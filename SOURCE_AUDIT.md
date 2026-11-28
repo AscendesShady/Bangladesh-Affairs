@@ -111,7 +111,13 @@ Notes are original concise summaries. Dates with conflicting readings, notably A
 
 Coordinates are rounded study anchors, cross-checked against public geographic references and the associated district polygon. They are not survey points or navigation instructions. The Wikipedia coordinate feed's Goaldi point falls outside the stated Sonargaon/Narayanganj association and was rejected; the indicative Sonargaon anchor was retained. `qa/heritage.cjs` checks the 20 added anchors against the normalized 2020 district polygons and verifies all new detail/source links in both deliverable builds.
 
+## Place photographs · 28 November 2026
+
+All 42 place records now include a relevant Commons image, original-file URL, creator, licence link and descriptive alt text. Sources were checked through Commons image metadata, category review and a visual contact sheet. Rejected automatic suggestions included a historical map for Wari-Bateshwar and a Lawachara railway photo returned for Mongla port. Sonargaon uses Bara Sardar Bari, and the Barind study anchor uses a landscape explicitly described as Naogaon/Barind. Photos are examples of the named place or landscape, not claims of current physical condition.
+
+Images retain their original CC BY, CC BY-SA, CC0 or public-domain status. Author names, original-file pages and licence links are shown in each selected-place card. Full credits and resizing/WebP-encoding notices are in `assets/photos/CREDITS.md`; `qa/place-photo-sources.json` pins source URLs and optimized SHA-256 hashes. Original study-content and boundary attributions remain unchanged.
+
 
 ## Self-contained distribution · 18 October 2026
 
-This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.4.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.
+This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.5.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.

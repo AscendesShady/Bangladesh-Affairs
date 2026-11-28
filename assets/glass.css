@@ -408,6 +408,15 @@ footer { background: transparent; border-top: 1px solid #d0ded2; color: #4a665a;
 #map .marker:focus circle { stroke: #083d34; stroke-width: 4; }
 .phone-layer-picker { display: none; }
 
+/* One small thumbnail per place; the selected card carries the photograph. */
+.directory-copy { flex: 1; min-width: 0; }
+.place-thumb { display:block; flex:0 0 56px; width:56px; height:44px; object-fit:cover; border-radius:7px; background:#e0e9df; }
+.place-photo { margin:16px 0; overflow:hidden; border:1px solid #dce6dc; border-radius:12px; background:#f4f8f2; }
+.place-photo-image { display:block; width:100%; height:180px; object-fit:cover; background:#e0e9df; }
+.place-photo figcaption { padding:8px 10px; font-size:11px; line-height:1.55; color:#52685d; overflow-wrap:anywhere; }
+.place-photo figcaption a { color:inherit; text-underline-offset:2px; }
+@supports(aspect-ratio:3/2) { .place-photo-image { height:auto; aspect-ratio:3/2; } }
+
 /* Touch-first layout shared by a 6-inch phone and a large Android tablet. */
 body { font-size: 15px; background-attachment: scroll; }
 main { max-width: 1800px; padding: 0 20px 24px; }
