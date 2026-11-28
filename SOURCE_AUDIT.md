@@ -114,4 +114,4 @@ Coordinates are rounded study anchors, cross-checked against public geographic r
 
 ## Self-contained distribution · 18 October 2026
 
-This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.3.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.
+This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.4.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.

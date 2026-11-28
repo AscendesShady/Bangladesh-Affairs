@@ -1,4 +1,4 @@
-const VERSION='v1.3.0';
+const VERSION='v1.4.0';
 // Prefix includes the deployment scope so unrelated GitHub Pages apps keep their caches.
 const PREFIX='bangladesh-affairs:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
