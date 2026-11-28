@@ -3,7 +3,7 @@ const {chooseLayer}=require('./ui.cjs');
 const {chromium}=require('./runtime.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};
+const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp'};
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true}),results=[],errors=[];
  const check=(ok,name)=>{assert.ok(ok,name);results.push(name);};

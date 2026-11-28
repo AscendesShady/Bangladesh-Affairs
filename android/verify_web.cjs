@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'../.android-build/assets/app');
    const url=new URL(route.request().url());requests.push(url.href);
    if(url.origin!=='https://appassets.androidplatform.net'||!url.pathname.startsWith('/app/'))throw new Error('Unexpected network dependency: '+url.href);
    const file=path.resolve(root,url.pathname.slice(5));assert.ok(file.startsWith(root+path.sep));
-   const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
+   const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.txt':'text/plain; charset=utf-8'};
    await route.fulfill({status:200,contentType:types[path.extname(file)]||'text/plain',body:fs.readFileSync(file)});
   });
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));

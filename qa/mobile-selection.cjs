@@ -6,7 +6,7 @@ const check=(ok,name)=>{assert.ok(ok,name);results.push(name);};
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
  for(const [target,folder] of [['APK',path.join(root,'.android-build/assets/app')],['Pages',path.resolve(root,'../GitHub-Pages')]]){
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
-  await context.route('**/*',async route=>{const file=path.resolve(folder,new URL(route.request().url()).pathname.slice(1)||'index.html');assert.ok(file.startsWith(folder+path.sep));await route.fulfill({body:fs.readFileSync(file),contentType:({'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'})[path.extname(file)]||'text/plain'});});
+  await context.route('**/*',async route=>{const file=path.resolve(folder,new URL(route.request().url()).pathname.slice(1)||'index.html');assert.ok(file.startsWith(folder+path.sep));await route.fulfill({body:fs.readFileSync(file),contentType:({'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp'})[path.extname(file)]||'text/plain'});});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('https://appassets.androidplatform.net/index.html',{waitUntil:'networkidle'});await page.waitForSelector('.district');
   for(const [width,height] of [[320,640],[360,780],[390,844],[412,915],[1280,800]]){
    await page.setViewportSize({width,height});await page.locator('[data-tab=map]').click();await chooseLayer(page,'districts');await page.locator('#clear').click();

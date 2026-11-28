@@ -26,6 +26,8 @@ for(const [before,after] of Object.entries(shortTitles))app=app.split(before).jo
 app=app.replace(/Reconnect and use Reload app to retry\./g,'Use Reload app to retry.').replace(/Reconnect and use Reload app below to refresh its files\./g,'Use Reload app below to try again.');
 const data={};
 for(const name of ['districts','district-info','gi','communities','places','metadata','rivers'])data[name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=JSON.parse(read(`assets/data/${name}.${['districts','rivers'].includes(name)?'geojson':'json'}`));
+const photoFiles=fs.readdirSync(path.join(root,'assets/photos')).filter(f=>f.endsWith('.webp')||f==='CREDITS.md').sort().map(f=>'assets/photos/'+f);
+assert.equal(photoFiles.filter(f=>f.endsWith('.webp')).length,42,'All place photos included');
 let html=read('index.html');
 html=replace(html,/<div class="intro">[\s\S]*?(?=\s*<div class="atlas-toolbar">)/,'','map promotional hero');
 html=replace(html,/<div class="intro">[\s\S]*?(?=<div class="facts-tools">)/,'','facts promotional hero');
@@ -64,7 +66,7 @@ const esbuild=require(path.join(root,'.android-build/js-tools/node_modules/esbui
 const result=esbuild.buildSync({stdin:{contents:js,resolveDir:path.join(root,'.android-build/js-tools'),sourcefile:'offline-entry.js'},bundle:true,write:false,format:'iife',target:'chrome64',minify:true,charset:'utf8',legalComments:'none',metafile:true});
 const code=result.outputFiles[0].text;
 fs.mkdirSync(path.join(out,'assets'),{recursive:true});fs.writeFileSync(path.join(out,'assets/offline.js'),code);fs.writeFileSync(path.join(out,'index.html'),html);
-for(const file of ['assets/style.css','assets/glass.css','assets/fonts/bangla.woff2','assets/fonts/OFL.txt','assets/icons/icon-192.png','assets/vendor/d3-LICENSE.txt','sources/bangladesh-affairs-syllabus.png','sources/geography-environment-syllabus.png']){
+for(const file of [...photoFiles,'assets/style.css','assets/glass.css','assets/fonts/bangla.woff2','assets/fonts/OFL.txt','assets/icons/icon-192.png','assets/vendor/d3-LICENSE.txt','sources/bangladesh-affairs-syllabus.png','sources/geography-environment-syllabus.png']){
  const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);
 }
 for(const file of ['assets/style.css','assets/glass.css'])fs.writeFileSync(path.join(out,file),read(file).replace(/dvh/g,'vh')+(file.endsWith('glass.css')?'\n'+read('android/responsive.css'):''));
@@ -75,10 +77,10 @@ fs.writeFileSync(path.join(out,'assets/vendor/d3-LICENSE.txt'),credits.join('\n\
 assert.ok(!/\bfetch\(/.test(code),'No network data loader in the runtime');
 if(!web){assert.ok(!/serviceWorker|beforeinstallprompt|appinstalled/.test(code),'No PWA code in Android runtime');assert.ok(!/type="module"|manifest.webmanifest|id="install"/.test(html),'No web installation or module-loading dependency');}
 if(web){
- html=html.replace('data-release="1.1.1"','data-release="1.4.0"').replace(/[ \t]+$/gm,'');fs.writeFileSync(path.join(out,'index.html'),html);
+ html=html.replace('data-release="1.1.1"','data-release="1.5.0"').replace(/[ \t]+$/gm,'');fs.writeFileSync(path.join(out,'index.html'),html);
  for(const file of ['manifest.webmanifest','assets/icons/icon-512.png']){const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);}
- const core=['./','./index.html','./assets/offline.js','./assets/style.css','./assets/glass.css','./assets/fonts/bangla.woff2','./assets/fonts/OFL.txt','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/vendor/d3-LICENSE.txt','./manifest.webmanifest','./sources/bangladesh-affairs-syllabus.png','./sources/geography-environment-syllabus.png'];
- const worker=read('sw.js').replace("const VERSION='v1.1.1';","const VERSION='v1.4.0';").replace(/const CORE=\[[\s\S]*?\];/,'const CORE='+JSON.stringify(core)+';');fs.writeFileSync(path.join(out,'sw.js'),worker);fs.writeFileSync(path.join(out,'.nojekyll'),'');
+ const core=['./','./index.html','./assets/offline.js','./assets/style.css','./assets/glass.css','./assets/fonts/bangla.woff2','./assets/fonts/OFL.txt','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/vendor/d3-LICENSE.txt','./manifest.webmanifest','./sources/bangladesh-affairs-syllabus.png','./sources/geography-environment-syllabus.png',...photoFiles.map(f=>'./'+f)];
+ const worker=read('sw.js').replace("const VERSION='v1.1.1';","const VERSION='v1.5.0';").replace(/const CORE=\[[\s\S]*?\];/,'const CORE='+JSON.stringify(core)+';');fs.writeFileSync(path.join(out,'sw.js'),worker);fs.writeFileSync(path.join(out,'.nojekyll'),'');
 }
-const summary={districts:data.districtInfo.length,gi:data.gi.length,communities:data.communities.length,places:data.places.length,javascriptBytes:Buffer.byteLength(code),webFiles:11};
+const summary={districts:data.districtInfo.length,gi:data.gi.length,communities:data.communities.length,places:data.places.length,javascriptBytes:Buffer.byteLength(code),webFiles:11+photoFiles.length};
 fs.writeFileSync(path.join(root,'.android-build/assets-results.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify(summary));

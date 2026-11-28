@@ -18,7 +18,7 @@ const root=path.resolve(__dirname,'..'),places=JSON.parse(fs.readFileSync(path.j
  try{
   for(const [target,folder] of [['APK',path.join(root,'.android-build/assets/app')],['Pages',path.resolve(root,'../GitHub-Pages')]]){
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
-   await context.route('**/*',async route=>{const name=new URL(route.request().url()).pathname.slice(1)||'index.html',file=path.resolve(folder,name);assert.ok(file.startsWith(folder+path.sep));const type={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'}[path.extname(file)]||'text/plain';await route.fulfill({body:fs.readFileSync(file),contentType:type});});
+   await context.route('**/*',async route=>{const name=new URL(route.request().url()).pathname.slice(1)||'index.html',file=path.resolve(folder,name);assert.ok(file.startsWith(folder+path.sep));const type={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp'}[path.extname(file)]||'text/plain';await route.fulfill({body:fs.readFileSync(file),contentType:type});});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('https://appassets.androidplatform.net/index.html',{waitUntil:'networkidle'});await page.waitForSelector('.district');
    for(const [width,height] of [[390,844],[1280,800]]){
     await page.setViewportSize({width,height});await chooseLayer(page,'districts');await page.locator('#clear').click();
