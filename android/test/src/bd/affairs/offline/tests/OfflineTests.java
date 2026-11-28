@@ -156,8 +156,10 @@ public final class OfflineTests extends Instrumentation {
             js("document.querySelector('#directory [data-district=Dhaka]').click();");dom("document.querySelector('#detail h2').textContent==='Dhaka'","District detail opens");
             js("var focusedDistrict=document.querySelector('.district[aria-label^=\"Dhaka district,\"]');focusedDistrict.focus();");
             dom("getComputedStyle(focusedDistrict).outlineStyle==='none'&&parseFloat(getComputedStyle(focusedDistrict).strokeWidth)>=3","District focus uses its border without a rectangular box");
+            runOnMainSync(() -> web.requestFocus());
             js("document.querySelector('[data-layer=gi]').click();var focusedMarker=document.querySelector('.marker');focusedMarker.focus();");
-            dom("getComputedStyle(focusedMarker).outlineStyle==='none'&&parseFloat(getComputedStyle(focusedMarker.querySelector('circle')).strokeWidth)>=4","Region marker focus follows its circle without a rectangular box");
+            Thread.sleep(150);
+            dom("getComputedStyle(focusedMarker).outlineStyle==='none'&&parseFloat(getComputedStyle(focusedMarker.querySelector('circle')).strokeWidth)>=4","Region marker focus follows its circle without a rectangular box: "+js("JSON.stringify({outline:getComputedStyle(focusedMarker).outlineStyle,stroke:getComputedStyle(focusedMarker.querySelector('circle')).strokeWidth,active:document.activeElement===focusedMarker,documentFocus:document.hasFocus()})"));
             js("document.querySelector('[data-layer=districts]').click();document.querySelector('#directory [data-district=Dhaka]').click();");
             dom("getComputedStyle(focusedDistrict).fill==='rgb(192, 215, 176)'","Selected district retains its division colour");
             js("document.querySelector('[data-tab=facts]').click();");dom("document.querySelectorAll('.fact-card').length===91","91 facts render offline");
