@@ -17,6 +17,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -83,16 +85,26 @@ public final class OfflineTests extends Instrumentation {
         check(!((AlertDialog)dialog.get(activity)).isShowing(),"Returning to the app does not repeat an already offered update");
         js("document.querySelector('#sources-dialog').close();");
     }
-    private void liveUpdateCheck() throws Exception {
+    private boolean liveUpdateCheck() throws Exception {
         Method online=activity.getClass().getDeclaredMethod("isOnline");online.setAccessible(true);
         long deadline=SystemClock.uptimeMillis()+45000;
         while(!Boolean.TRUE.equals(online.invoke(activity))&&SystemClock.uptimeMillis()<deadline)Thread.sleep(500);
         check(Boolean.TRUE.equals(online.invoke(activity)),"Android reports a validated internet connection");
         js("document.querySelector('#about').click();document.querySelector('#check-update').click();");
-        String received="/^(No Android release|You're up to date|Version [0-9.]+ is available)/.test(document.querySelector('#update-status').textContent)";
+        String received="/^(No Android release|You're up to date|Version [0-9.]+ is available|Could not check for updates)/.test(document.querySelector('#update-status').textContent)";
         deadline=SystemClock.uptimeMillis()+25000;
         while(!"true".equals(js(received))&&SystemClock.uptimeMillis()<deadline)Thread.sleep(250);
-        check("true".equals(js(received)),"Live GitHub check: "+js("document.querySelector('#update-status').textContent"));
+        check("true".equals(js(received)),"Live GitHub check completes with feedback: "+js("document.querySelector('#update-status').textContent"));
+        if("true".equals(js("document.querySelector('#update-status').textContent.indexOf('Could not check for updates')===0"))){
+            HttpsURLConnection probe=(HttpsURLConnection)new URL("https://api.github.com/repos/AscendesShady/Bangladesh-Affairs/releases?per_page=20").openConnection();
+            try{
+                probe.setConnectTimeout(5000);probe.setReadTimeout(5000);probe.setRequestProperty("User-Agent","Bangladesh-Affairs-Android");probe.setRequestProperty("Accept","application/vnd.github+json");
+                int code=probe.getResponseCode();String remaining=probe.getHeaderField("X-RateLimit-Remaining");
+                check((code==403&&"0".equals(remaining))||code==429||(code>=500&&code<=599),"Remote GitHub outage or quota confirmed: HTTP "+code+", quota="+remaining);
+            }finally{probe.disconnect();}
+            return false;
+        }
+        return true;
     }
     private void event(final long down,final int action,final float[][] points) {
         final MotionEvent.PointerProperties[] properties=new MotionEvent.PointerProperties[points.length];final MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[points.length];
@@ -143,7 +155,7 @@ public final class OfflineTests extends Instrumentation {
             runOnMainSync(new Runnable(){@Override public void run(){web=find(activity.findViewById(android.R.id.content));}});
             check(web!=null,"Native WebView created");waitForMap();
             check(!web.getDefaultFocusHighlightEnabled(),"Native WebView does not paint a focus rectangle over the map");
-            if(verifyOnline){liveUpdateCheck();result.putString("stream","Live GitHub check passed on Android.\n");finish(Activity.RESULT_OK,result);return;}
+            if(verifyOnline){boolean live=liveUpdateCheck();result.putString("stream",live?"Live GitHub check passed on Android.\n":"GitHub service quota/outage confirmed; Android retry feedback verified.\n");finish(Activity.RESULT_OK,result);return;}
             if(verifyColdSaved)dom("JSON.parse(localStorage.getItem('ba-saved')||'[]').indexOf('fact-1')>=0","Saved cards survive a cold process restart");
             updateChecks();
             dom("document.querySelectorAll('.district').length===64","64 districts render from APK");
