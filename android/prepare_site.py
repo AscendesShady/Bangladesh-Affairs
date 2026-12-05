@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -31,8 +32,34 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for uploaded Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          node <<'NODE'
+          (async()=>{
+            const url=`${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts?per_page=100`;
+            const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            for(let attempt=0;attempt<12;attempt++){
+              const response=await fetch(url,{headers:{Authorization:`Bearer ${process.env.GH_TOKEN}`,Accept:'application/vnd.github+json','Cache-Control':'no-cache'}});
+              if(!response.ok)throw new Error(`Artifact API returned ${response.status}`);
+              const data=await response.json();
+              const matches=data.artifacts.filter(a=>a.name===process.env.PAGES_ARTIFACT&&!a.expired);
+              if(matches.length===1&&matches[0].size_in_bytes>0){
+                console.log(`Pages artifact ${matches[0].id} is visible; allowing upload replication to finish.`);
+                await pause(10000);return;
+              }
+              await pause(5000);
+            }
+            throw new Error('Uploaded Pages artifact did not become visible within 60 seconds');
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          NODE
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 ''',encoding='utf-8')
 (SITE/'README.md').write_text('''# Bangladesh affairs · GitHub Pages
 
