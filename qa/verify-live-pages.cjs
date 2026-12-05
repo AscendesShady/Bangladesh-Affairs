@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'..'),site=path.resolve(root,'../GitHub-Pages'
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base,{waitUntil:'networkidle'});await page.waitForSelector('.district');await page.waitForFunction(()=>navigator.serviceWorker.controller);
-  check(await page.locator('body').getAttribute('data-release')==='1.5.0','Live release is v1.5.0');
+  check(await page.locator('body').getAttribute('data-release')==='1.6.0','Live release is v1.6.0');
   check(await page.locator('.district').count()===64&&!await page.locator('#app-recovery').isVisible(),'Live map starts with 64 districts');
   const cdp=await context.newCDPSession(page),point=(x,y,id)=>({x,y,id,radiusX:8,radiusY:8,force:1});
   const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -23,6 +23,7 @@ const root=path.resolve(__dirname,'..'),site=path.resolve(root,'../GitHub-Pages'
   await page.locator('#map').scrollIntoViewIfNeeded();r=await page.locator('#map').boundingBox();x=r.x+r.width*.6;y=r.y+r.height*.5;
   await send('touchStart',[point(x-40,y,0),point(x+40,y,1)]);for(let i=1;i<=8;i++)await send('touchMove',[point(x-40-i*5,y,0),point(x+40+i*5,y,1)]);await send('touchEnd',[]);
   check(await page.locator('#geography').evaluate(el=>el.transform.baseVal.consolidate().matrix.a>1.8),'Live two-finger pinch zooms the map');
+  await chooseLayer(page,'gi');check(await page.locator('#directory .place-thumb').count()===64,'Live 64 GI photo thumbnails');await page.locator('#directory [data-record=gi-1]').click();await page.locator('.product-photo img').evaluate(e=>e.decode());check(await page.locator('.product-photo img').evaluate(e=>e.naturalWidth>0&&getComputedStyle(e).objectFit==='contain'),'Live product image loads without cropping');check(await page.locator('.product-photo a').count()===2,'Live GI creator and licence credits');await page.locator('#directory [data-record=gi-16]').click();check((await page.locator('.photo-context').textContent()).startsWith('Representative image.'),'Live representative GI image visibly labelled');
   await chooseLayer(page,'places');check(await page.locator('.directory-item').count()===32,'Live 32 historic and important places');
   await page.locator('#place-type').selectOption('mosques');check(await page.locator('.marker').count()===9,'Live nine historic mosque markers');await page.locator('.marker').first().focus();check(await page.locator('.marker').first().evaluate(e=>getComputedStyle(e).outlineStyle==='none'&&parseFloat(getComputedStyle(e.querySelector('circle')).strokeWidth)>=4),'Live marker focus uses a circle without a rectangle');
   await page.locator('#directory [data-record=place-22]').click();check(await page.locator('#detail h2').textContent()==='Bagha Mosque','Live historic mosque details');await page.locator('.place-photo-image').evaluate(e=>e.decode());check(await page.locator('#directory .place-thumb').count()===9,'Live compact photo thumbnails');check(await page.locator('.place-photo-image').evaluate(e=>e.naturalWidth>0),'Live selected place photo');
@@ -33,6 +34,7 @@ const root=path.resolve(__dirname,'..'),site=path.resolve(root,'../GitHub-Pages'
   await page.locator('[data-tab=facts]').click();check(await page.locator('.fact-card').count()===91,'Live 91 facts');
   await context.setOffline(true);await page.reload({waitUntil:'networkidle'});await page.waitForSelector('.fact-card');check(await page.locator('.fact-card').count()===91,'Live release reloads offline');
   await page.locator('[data-tab=map]').click();check(await page.locator('.district').count()===64,'Live cached map offline');await chooseLayer(page,'places');await page.locator('#clear').click();await page.locator('#directory [data-record=place-22]').click();await page.locator('.place-photo-image').evaluate(e=>e.decode());check(await page.locator('.place-photo-image').evaluate(e=>e.naturalWidth>0),'Live selected photo is cached offline');
+  await chooseLayer(page,'gi');await page.locator('#clear').click();await page.locator('#directory [data-record=gi-22]').click();await page.locator('.product-photo img').evaluate(e=>e.decode());check(await page.locator('.product-photo img').evaluate(e=>e.naturalWidth>0),'Live GI photo is cached offline');
   check(errors.length===0,'No live runtime errors');
   fs.writeFileSync(path.join(root,'.android-build/live-pages-results.json'),JSON.stringify({url:base,checks:checks.length,results:checks,errors},null,2));console.log(checks.length+' live Pages checks passed, including real touch and offline reload.');
  }finally{await browser.close();}

@@ -116,3 +116,9 @@ Coordinates are rounded study anchors, cross-checked against public geographic r
 All 42 place records now include a relevant Commons image, original-file URL, creator, licence link and descriptive alt text. Sources were checked through Commons image metadata, category review and a visual contact sheet. Rejected automatic suggestions included a historical map for Wari-Bateshwar and a Lawachara railway photo returned for Mongla port. Sonargaon uses Bara Sardar Bari, and the Barind study anchor uses a landscape explicitly described as Naogaon/Barind. Photos are examples of the named place or landscape, not claims of current physical condition.
 
 Images retain their original CC BY, CC BY-SA, CC0 or public-domain status. Author names, original-file pages and licence links are shown in each selected-place card. Full credits and resizing/WebP-encoding notices are in `assets/photos/CREDITS.md`; `qa/place-photo-sources.json` pins source URLs and optimized SHA-256 hashes. Original study-content and boundary attributions remain unchanged.
+
+## GI photographs · 5 December 2026
+
+All 64 existing GI records have bundled photographs (57 unique files). Commons source descriptions, licences and a visual contact sheet were reviewed. Representative images are explicitly labelled; exact regional origin, cultivar identity or certification is not inferred from a generic image. Some photographs show production or source landscapes. No GI facts or registry dates were changed.
+
+Attribution and per-image modification notices are retained in `assets/gi-photos/CREDITS.md` and selected cards. `qa/gi-photo-sources.json` records source files, creator, licence, representative caption and optimized image hashes. The existing 42 place photographs remain unchanged.

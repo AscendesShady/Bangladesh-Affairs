@@ -187,6 +187,11 @@ public final class OfflineTests extends Instrumentation {
             dom("Array.from(document.querySelectorAll('.source-images img')).every(function(i){return i.complete&&i.naturalWidth>0;})","Original images bundled");
             dom("document.fonts.check('16px AtlasBangla')","Bengali font bundled");
             js("document.querySelector('[data-tab=map]').click();document.querySelector('[data-layer=gi]').click();");dom("document.querySelectorAll('.directory-item').length===64","64 GI records offline");
+            dom("document.querySelectorAll('#directory .place-thumb').length===64","All GI products have compact offline thumbnails");
+            js("document.querySelector('#directory [data-record=\"gi-1\"]').click();");waitForPhoto();
+            dom("getComputedStyle(document.querySelector('.product-photo img')).objectFit==='contain'","Product photo keeps the entire item visible");
+            js("document.querySelector('#directory [data-record=\"gi-16\"]').click();");waitForPhoto();
+            dom("document.querySelector('.photo-context').textContent.indexOf('Representative image.')===0","Representative GI photo is visibly identified");
             js("document.querySelector('[data-layer=communities]').click();");dom("document.querySelectorAll('.directory-item').length===20","20 community profiles offline");
             js("document.querySelector('[data-layer=places]').click();document.querySelector('#clear').click();");dom("document.querySelectorAll('.directory-item').length===32","32 historic and important places offline");
             dom("document.querySelectorAll('#directory .place-thumb').length===32","Place directory has compact photo thumbnails");

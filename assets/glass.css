@@ -416,3 +416,7 @@ footer { background: transparent; border-top: 1px solid #d0ded2; color: #4a665a;
 .place-photo figcaption { padding:8px 10px; font-size:11px; line-height:1.55; color:#52685d; overflow-wrap:anywhere; }
 .place-photo figcaption a { color:inherit; text-underline-offset:2px; }
 @supports(aspect-ratio:3/2) { .place-photo-image { height:auto; aspect-ratio:3/2; } }
+
+/* Product photographs show the entire object without cropping. */
+.product-photo .place-photo-image { object-fit:contain; }
+.photo-context { display:block; margin-bottom:6px; font-size:12px; line-height:1.6; }

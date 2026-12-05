@@ -94,7 +94,7 @@ function placeThumbnail(record){
 }
 function placePhoto(record){
   const p=record.photo;if(!p)return '';
-  return `<figure class="place-photo"><img class="place-photo-image" src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"><figcaption><a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Photo: ${esc(p.author)}</a> · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a></figcaption></figure>`;
+  return `<figure class="place-photo${record.id.startsWith('gi-')?' product-photo':''}"><img class="place-photo-image" src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"><figcaption>${p.caption?`<span class="photo-context">${p.representative?'<strong>Representative image.</strong> ':''}${esc(p.caption)}</span>`:''}<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Photo: ${esc(p.author)}</a> · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a></figcaption></figure>`;
 }
 function recordContent(record){
   const isGi=state.layer==='gi',isCommunity=state.layer==='communities';
