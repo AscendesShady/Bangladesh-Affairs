@@ -417,6 +417,10 @@ footer { background: transparent; border-top: 1px solid #d0ded2; color: #4a665a;
 .place-photo figcaption a { color:inherit; text-underline-offset:2px; }
 @supports(aspect-ratio:3/2) { .place-photo-image { height:auto; aspect-ratio:3/2; } }
 
+/* Product photographs show the entire object without cropping. */
+.product-photo .place-photo-image { object-fit:contain; }
+.photo-context { display:block; margin-bottom:6px; font-size:12px; line-height:1.6; }
+
 /* Touch-first layout shared by a 6-inch phone and a large Android tablet. */
 body { font-size: 15px; background-attachment: scroll; }
 main { max-width: 1800px; padding: 0 20px 24px; }

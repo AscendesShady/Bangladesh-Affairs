@@ -117,7 +117,13 @@ All 42 place records now include a relevant Commons image, original-file URL, cr
 
 Images retain their original CC BY, CC BY-SA, CC0 or public-domain status. Author names, original-file pages and licence links are shown in each selected-place card. Full credits and resizing/WebP-encoding notices are in `assets/photos/CREDITS.md`; `qa/place-photo-sources.json` pins source URLs and optimized SHA-256 hashes. Original study-content and boundary attributions remain unchanged.
 
+## GI photographs · 5 December 2026
+
+All 64 existing GI records have bundled photographs (57 unique files). Commons source descriptions, licences and a visual contact sheet were reviewed. Representative images are explicitly labelled; exact regional origin, cultivar identity or certification is not inferred from a generic image. Some photographs show production or source landscapes. No GI facts or registry dates were changed.
+
+Attribution and per-image modification notices are retained in `assets/gi-photos/CREDITS.md` and selected cards. `qa/gi-photo-sources.json` records source files, creator, licence, representative caption and optimized image hashes. The existing 42 place photographs remain unchanged.
+
 
 ## Self-contained distribution · 18 October 2026
 
-This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.5.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.
+This distribution embeds all six used map datasets and the original provenance metadata in its JavaScript bundle. It retains the original educational content and citations, uses a classic script instead of module imports, and precaches the complete shell as release v1.6.0. Promotional hero blocks are removed; touch controls are enlarged and tablet map/details panels share the available width.
